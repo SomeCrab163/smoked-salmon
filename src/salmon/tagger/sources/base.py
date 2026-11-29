@@ -1,12 +1,13 @@
 import re
 from abc import ABC, abstractmethod
+from collections import Counter
 from collections.abc import Callable
 from itertools import chain
 from typing import Any
 from urllib.parse import urlsplit
 
 from salmon import cfg
-from salmon.common import RE_USELESS_VERSION, fetch_genre, less_uppers, normalize_accents, split_genre
+from salmon.common import RE_USELESS_VERSION, fetch_genre, normalize_accents, split_genre
 from salmon.common.strings import (
     join_artists,
     names_no_artist,
@@ -17,6 +18,7 @@ from salmon.common.strings import (
 )
 from salmon.errors import GenreNotInWhitelist, ScrapeError
 from salmon.sources.base import Answer
+from salmon.tagger.tags import is_classical_genre
 
 
 def scrape_error_with_context(scraper: Any, url: str, error: ScrapeError) -> ScrapeError:
@@ -422,16 +424,24 @@ def determine_label_type(label, artists):
 
 def artist_spellings(tracks):
     """Each name's spelling on the release, by its accent-folded lower case: of two spellings, the one with fewer
-    capitals ("Kool & the Gang" over "Kool & The Gang")."""
+    capitals ("Kool & the Gang" over "Kool & The Gang"), then the one on more tracks, then the first seen. The
+    tracks' order decides only a full tie: the merge moves the tracks a store pairs to the end of their disc."""
+    on_tracks = Counter(
+        name
+        for track in chain.from_iterable([d.values() for d in tracks.values()])
+        for name in dict.fromkeys(name for name, _ in track["artists"])
+    )
     artist_pool = {}
-    for track in chain.from_iterable([d.values() for d in tracks.values()]):
-        for name, _ in track["artists"]:
-            strip_name = normalize_accents(name.lower())
-            if strip_name not in artist_pool:
-                artist_pool[strip_name] = name
-            elif artist_pool[strip_name] != name:
-                artist_pool[strip_name] = less_uppers(artist_pool[strip_name], name)
+    for name, count in on_tracks.items():
+        strip_name = normalize_accents(name.lower())
+        kept = artist_pool.get(strip_name)
+        if kept is None or (_lowers(name), count) > (_lowers(kept), on_tracks[kept]):
+            artist_pool[strip_name] = name
     return artist_pool
+
+
+def _lowers(name):
+    return sum(1 for c in name if c.islower())
 
 
 def generate_artists(tracks):
@@ -611,6 +621,14 @@ def _is_separate_word_in_combination(generic, combined):
     generic = generic.lower()
     combined_parts = re.split(r"\s*/\s*|\s*&\s*|\s+and\s+", combined.lower())
     return generic in combined_parts
+
+
+def is_classical_release(genres) -> bool:
+    """Whether these genres, a store's as sent or the release's merged ones, name a classical genre, read through
+    salmon's genre table ("Classique→Opéra" is Classical and Opera): the stating stores' gate for their classical roles
+    (EXTRA_ROLES), and clean_metadata's for its classical rule. Standardizing genres already standardized changes
+    nothing."""
+    return any(is_classical_genre(genre) for genre in standardize_genres([genre for genre in genres if genre]))
 
 
 def standardize_genres(genres):

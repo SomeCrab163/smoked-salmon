@@ -25,7 +25,7 @@ release = ["Santana (main)", "Dave Matthews (guest)", "Carter Beauford (guest)",
 tracks = 14
 
 [today.discogs]
-release = ["Santana (main)", "Carlos Santana (guest)", "Karl Perazzo (guest)", "Tony Lindsay (guest)", "Dave Matthews (guest)", "Everlast (guest)", "Rob Thomas (guest)", "Lauryn Hill (guest)", "Cee-Lo (guest)", "Lauryn Hill (arranger)", "KC Porter (guest)", "Maná (guest)", "Eagle-Eye Cherry (guest)", "Eric Clapton (guest)", "Jeanie Tracy (guest)", "No Artist (main)"]
+release = ["Santana (main)", "Carlos Santana (guest)", "Karl Perazzo (guest)", "Tony Lindsay (guest)", "Dave Matthews (guest)", "Everlast (guest)", "Rob Thomas (guest)", "Lauryn Hill (guest)", "Cee-Lo (guest)", "Lauryn Hill (arranger)", "KC Porter (guest)", "Maná (guest)", "Eagle-Eye Cherry (guest)", "Eric Clapton (guest)", "Jeanie Tracy (guest)"]
 tracks = 15
 
 [today.qobuz]
@@ -36,6 +36,11 @@ tracks = 14
 release = ["Santana (main)", "Dave Matthews (main)", "Carter Beauford (main)", "Everlast (main)", "Rob Thomas (main)", "Lauryn Hill (main)", "Cee-Lo (main)", "Ms. Lauryn Hill (guest)", "CeeLo Green (guest)", "The Product G&B (main)", "Maná (main)", "Eagle-Eye Cherry (main)", "Eric Clapton (main)"]
 tracks = 14
 credits = ["1.1: Santana (main)", "1.2: Santana (main), Dave Matthews (main), Carter Beauford (main)", "1.3: Santana (main), Everlast (main)", "1.4: Santana (main)", "1.5: Santana (main), Rob Thomas (main)", "1.6: Santana (main), Lauryn Hill (main), Cee-Lo (main), Ms. Lauryn Hill (guest), CeeLo Green (guest)", "1.7: Santana (main), The Product G&B (main)", "1.8: Santana (main)", "1.9: Santana (main), Maná (main)", "1.10: Santana (main), Eagle-Eye Cherry (main)", "1.11: Santana (main)", "1.12: Santana (main)", "1.13: Santana (main), Eric Clapton (main)", "1.14: Santana (main)"]
+
+[today.merge-picard]
+release = ["Santana (main)", "Dave Matthews (guest)", "Carter Beauford (guest)", "Everlast (guest)", "Rob Thomas (guest)", "Ms. Lauryn Hill (guest)", "CeeLo Green (guest)", "The Product G&B (guest)", "Maná (guest)", "Eagle‐Eye Cherry (guest)", "Eric Clapton (guest)"]
+tracks = 14
+credits = ["1.1: Santana (main)", "1.2: Dave Matthews (guest), Carter Beauford (guest), Santana (main)", "1.3: Everlast (guest), Santana (main)", "1.4: Santana (main)", "1.5: Rob Thomas (guest), Santana (main)", "1.6: Ms. Lauryn Hill (guest), CeeLo Green (guest), Santana (main)", "1.7: The Product G&B (guest), Santana (main)", "1.8: Santana (main)", "1.9: Maná (guest), Santana (main)", "1.10: Eagle‐Eye Cherry (guest), Santana (main)", "1.11: Santana (main)", "1.12: Santana (main)", "1.13: Eric Clapton (guest), Santana (main)", "1.14: Santana (main)"]
 
 # The files' tags.
 # Constructed from Deezer data, not copied from anyone's files: the case's own

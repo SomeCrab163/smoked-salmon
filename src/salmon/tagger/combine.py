@@ -232,8 +232,9 @@ def _extract_remixers_from_title(title):
     match = re.search(r"\(([^()]*?)\s+(?:Club|Radio|Vocal|Dub|Extended)?\s*Remix\)", title, re.IGNORECASE)
     if match:
         remixers = match.group(1).strip()
-        # Split on common delimiters and strip each name
-        remixer_list = [r.strip() for r in re.split(r"\s*(?:&|,|/|;|\+)\s*", remixers)]
+        # Split on commas, semicolons and slashes, which separate ("LP/single"), and on "&" and "+" only with a space
+        # on each side: unspaced, they join a name ("Losers Middlesex A&E").
+        remixer_list = [r.strip() for r in re.split(r"\s*[,;/]\s*|\s+[&+]\s+", remixers)]
         # Filter out common mix types and return remaining as remixers
         return [(r, "remixer") for r in remixer_list if r.lower() not in common_mix_types]
     return []
@@ -289,6 +290,16 @@ def _numbers_usable(meta):
         if sorted(nums) != list(range(1, len(nums) + 1)):
             return False
     return True
+
+
+def _in_source_order(meta):
+    """The source's discs in natural order, each with its (number, track) pairs: by number where a disc's numbers are
+    all digits (a store may list them out of order), else as the source gave them, since vinyl positions ("S" and
+    "5" on Discogs, #765) have no order of their own."""
+    return [
+        (disc, _sorted_naturally(tracks.items()) if all(str(n).isdecimal() for n in tracks) else list(tracks.items()))
+        for disc, tracks in _sorted_naturally(meta.items())
+    ]
 
 
 def _new_track_numbers(mtracks, ordered, usable, update_track_numbers):
@@ -369,9 +380,8 @@ def combine_tracks(base, meta, update_track_numbers, claims=None, sources=None):
 
     # Pair on content instead of on sorted rank, so unnumbered local files don't
     # have to already be in the source's real tracklist order.
-    mtracks_flat = [
-        track for _, tracks in _sorted_naturally(meta.items()) for _, track in _sorted_naturally(tracks.items())
-    ]
+    scraped_discs = _in_source_order(meta)
+    mtracks_flat = [track for _, tracks in scraped_discs for _, track in tracks]
     ordered_btracks, pair_reasons = _pair_base_tracks(btracks_flat, mtracks_flat)
     usable = _numbers_usable(meta)
     new_numbers = iter(_new_track_numbers(mtracks_flat, ordered_btracks, usable, update_track_numbers))
@@ -385,9 +395,7 @@ def combine_tracks(base, meta, update_track_numbers, claims=None, sources=None):
     )
 
     # Before the merge: combine_metadatas goes on past a TrackCombineError, keeping whatever was merged.
-    scraped = [
-        (disc, num) for disc, tracks in _sorted_naturally(meta.items()) for num, _ in _sorted_naturally(tracks.items())
-    ]
+    scraped = [(disc, num) for disc, tracks in scraped_discs for num, _ in tracks]
     for (disc, num), btrack in zip(scraped, ordered_btracks, strict=True):
         if btrack is None:
             raise TrackCombineError(f"Disc {disc} track {num} does not exist.")
@@ -398,8 +406,8 @@ def combine_tracks(base, meta, update_track_numbers, claims=None, sources=None):
 
     # One entry per scraped track, in the order this loop visits them.
     paired_btracks = iter([btrack for btrack in ordered_btracks if btrack is not None])
-    for _disc, tracks in _sorted_naturally(meta.items()):
-        for _num, track in _sorted_naturally(tracks.items()):
+    for _disc, tracks in scraped_discs:
+        for _num, track in tracks:
             btrack = next(paired_btracks)
 
             if _untitled(btrack["title"]):
@@ -835,10 +843,14 @@ def _overruled(claims):
 def decide_alone(metadata, source):
     """Decide a scrape used alone as a merge of that one source, in place (no disputes to print, but the names it
     reads as one artist): each track's titles, from the names as the store credits them, as in combine_metadatas;
-    then each track's credits from its claims, and the release's from the tracks."""
+    then each track's credits from its claims, cleaned as the merge's are (`clean_metadata`), and the release's from
+    the tracks."""
+    from salmon.tagger.metadata import clean_metadata  # metadata imports this module
+
     _decide_titles(metadata["tracks"], source, {})
     _, joined = _decide_credits(metadata["tracks"], {}, source)
     _print_joined(joined)
+    clean_metadata(metadata)
     metadata["artists"], metadata["tracks"] = generate_artists(metadata["tracks"])
 
 
